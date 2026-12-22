@@ -1,6 +1,7 @@
 package com.apps.quantitymeasurement;
 
 import java.util.Objects;
+import java.util.function.DoubleBinaryOperator;
 
 /**
  * Generic immutable measurement with one implementation of equality, conversion
@@ -50,93 +51,122 @@ public final class Quantity<U extends IMeasurable> {
         return new Quantity<>(target.convertFromBaseUnit(base), target);
     }
 
-    /** Add a compatible quantity, keeping this quantity's unit. */
-    public Quantity<U> add(Quantity<U> other) {
-        return add(other, unit);
+    /**
+     * Operation dispatch via a functional interface. All arithmetic shares the
+     * same conversion and validation flow, while the enum owns the operation.
+     */
+    private enum ArithmeticOperation {
+        ADD((left, right) -> left + right),
+        SUBTRACT((left, right) -> left - right),
+        DIVIDE((left, right) -> {
+            if (right == 0.0) {
+                throw new ArithmeticException("Cannot divide by zero quantity");
+            }
+            return left / right;
+        });
+
+        private final DoubleBinaryOperator calculation;
+
+        ArithmeticOperation(DoubleBinaryOperator calculation) {
+            this.calculation = calculation;
+        }
+
+        private double compute(double left, double right) {
+            return calculation.applyAsDouble(left, right);
+        }
     }
 
-    /** Add a compatible quantity and express the result in the chosen unit. */
-    public Quantity<U> add(Quantity<U> other, U target) {
+    /**
+     * Centralized arithmetic validation. All operations reject missing or
+     * incompatible operands. Addition/subtraction also validate target units.
+     */
+    private void validateArithmeticOperands(Quantity<U> other, U targetUnit,
+                                            boolean targetUnitRequired) {
         if (other == null) {
             throw new IllegalArgumentException("Other quantity must not be null");
         }
         requireCompatible(other.unit);
-        requireCompatible(target);
-        double sum = unit.convertToBaseUnit(value) +
-                other.unit.convertToBaseUnit(other.value);
-        if (!Double.isFinite(sum)) {
-            throw new IllegalArgumentException("Sum exceeds double range");
+        if (targetUnitRequired) {
+            requireCompatible(targetUnit);
         }
-        return new Quantity<>(target.convertFromBaseUnit(sum), target);
+        if (!Double.isFinite(value) || !Double.isFinite(other.value)) {
+            throw new IllegalArgumentException("Quantity values must be finite");
+        }
     }
 
     /**
-     * Returns the difference in this quantity's unit. Subtraction is not
-     * commutative; the result does not mutate either operand.
-     *
-     * @param other quantity to subtract, of the same measurement category
-     * @return new quantity rounded to two decimal places
-     * @throws IllegalArgumentException for null or incompatible operands
+     * Converts both quantities to their shared base unit and executes the
+     * requested operation. Division produces a dimensionless scalar.
      */
+    private double performBaseArithmetic(Quantity<U> other,
+                                         ArithmeticOperation operation) {
+        double left = unit.convertToBaseUnit(value);
+        double right = other.unit.convertToBaseUnit(other.value);
+        if (operation == ArithmeticOperation.DIVIDE && other.value == 0.0) {
+            throw new ArithmeticException("Cannot divide by zero quantity");
+        }
+        double result = operation.compute(left, right);
+        if (!Double.isFinite(result)) {
+            if (operation == ArithmeticOperation.DIVIDE) {
+                throw new ArithmeticException("Division result exceeds double range");
+            }
+            throw new IllegalArgumentException(
+                    operation == ArithmeticOperation.ADD
+                            ? "Sum exceeds double range"
+                            : "Difference exceeds double range");
+        }
+        return result;
+    }
+
+    /**
+     * Match UC12's two-decimal subtraction rounding policy while retaining
+     * large finite values without overflow of intermediate scaling.
+     */
+    private static double roundToTwoDecimals(double value) {
+        if (Math.abs(value) > 1e14) {
+            return value;
+        }
+        return Math.round(value * 100.0) / 100.0;
+    }
+
+    /** Add a compatible quantity, keeping this quantity's unit (UC6-UC12). */
+    public Quantity<U> add(Quantity<U> other) {
+        return add(other, unit);
+    }
+
+    /**
+     * Add a compatible quantity and express the result in the selected unit.
+     * Addition retains full output precision for UC1-UC12 compatibility.
+     */
+    public Quantity<U> add(Quantity<U> other, U target) {
+        validateArithmeticOperands(other, target, true);
+        return new Quantity<>(target.convertFromBaseUnit(
+                performBaseArithmetic(other, ArithmeticOperation.ADD)), target);
+    }
+
+    /** Return a new difference in the first operand's unit (UC12). */
     public Quantity<U> subtract(Quantity<U> other) {
         return subtract(other, unit);
     }
 
     /**
-     * Subtracts a compatible quantity and expresses the result in target.
-     *
-     * @param other quantity to subtract
-     * @param target non-null target unit of the same category
-     * @return new quantity, rounded to two decimal places using Math.round
-     * @throws IllegalArgumentException for null, incompatible, or overflowing inputs
+     * Subtract two compatible quantities, converting to the chosen result unit
+     * and applying UC12's two-decimal rounding policy.
      */
     public Quantity<U> subtract(Quantity<U> other, U target) {
-        if (other == null) {
-            throw new IllegalArgumentException("Other quantity must not be null");
-        }
-        requireCompatible(other.unit);
-        requireCompatible(target);
-        double difference = unit.convertToBaseUnit(value)
-                - other.unit.convertToBaseUnit(other.value);
-        if (!Double.isFinite(difference)) {
-            throw new IllegalArgumentException("Difference exceeds double range");
-        }
-        double converted = target.convertFromBaseUnit(difference);
-        // Preserve large finite magnitudes rather than overflowing scaled rounding.
-        if (Math.abs(converted) > 1e14) {
-            return new Quantity<>(converted, target);
-        }
-        double rounded = Math.round(converted * 100.0) / 100.0;
-        return new Quantity<>(rounded, target);
+        validateArithmeticOperands(other, target, true);
+        double converted = target.convertFromBaseUnit(
+                performBaseArithmetic(other, ArithmeticOperation.SUBTRACT));
+        return new Quantity<>(roundToTwoDecimals(converted), target);
     }
 
     /**
-     * Divides this measurement by another measurement of the same category.
-     * Units cancel and the answer is a dimensionless double, not a Quantity.
-     *
-     * @param other non-null divisor of the same category
-     * @return finite dimensionless ratio without rounding
-     * @throws ArithmeticException when dividing by zero or producing nonfinite ratio
-     * @throws IllegalArgumentException for null or incompatible quantities
+     * Return an unrounded dimensionless ratio. Dividing by zero throws an
+     * ArithmeticException; invalid operands throw IllegalArgumentException.
      */
     public double divide(Quantity<U> other) {
-        if (other == null) {
-            throw new IllegalArgumentException("Divisor must not be null");
-        }
-        requireCompatible(other.unit);
-        if (other.value == 0.0) {
-            throw new ArithmeticException("Cannot divide by zero quantity");
-        }
-        double numerator = unit.convertToBaseUnit(value);
-        double denominator = other.unit.convertToBaseUnit(other.value);
-        if (denominator == 0.0) {
-            throw new ArithmeticException("Cannot divide by zero quantity");
-        }
-        double result = numerator / denominator;
-        if (!Double.isFinite(result)) {
-            throw new ArithmeticException("Division result exceeds double range");
-        }
-        return result;
+        validateArithmeticOperands(other, null, false);
+        return performBaseArithmetic(other, ArithmeticOperation.DIVIDE);
     }
 
     /**
