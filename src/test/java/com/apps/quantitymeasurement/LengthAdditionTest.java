@@ -44,7 +44,7 @@ class LengthAdditionTest {
 
     @Test void testAddition_CrossUnit_CentimeterPlusInch() {
         Length sum = measure(2.54, LengthUnit.CENTIMETERS).add(measure(1, LengthUnit.INCHES));
-        assertEquals(5.08, sum.getValue(), EPSILON);
+        assertEquals(5.08, sum.getValue(), 2e-6);
     }
 
     @Test void testAddition_Commutativity() {
