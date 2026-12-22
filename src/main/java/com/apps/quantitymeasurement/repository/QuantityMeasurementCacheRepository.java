@@ -46,6 +46,14 @@ public final class QuantityMeasurementCacheRepository implements IQuantityMeasur
         return records.stream().filter(entity -> entity.getId().equals(id)).findFirst();
     }
 
+    @Override public synchronized void deleteAll() {
+        List<QuantityMeasurementEntity> backup = new ArrayList<>(records);
+        records.clear();
+        try { saveToDisk(); }
+        catch (RuntimeException ex) { records.addAll(backup); throw ex; }
+    }
+
+
     private synchronized void saveToDisk() {
         try {
             Path absolute = storePath.toAbsolutePath();

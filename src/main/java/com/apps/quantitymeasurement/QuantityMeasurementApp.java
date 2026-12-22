@@ -3,7 +3,7 @@ package com.apps.quantitymeasurement;
 import com.apps.quantitymeasurement.LengthUnit;
 import java.util.Objects;
 
-/** Demonstrates unit equality and conversion for UC1 through UC15. */
+/** Demonstrates unit equality and conversion for UC1 through UC16. */
 public class QuantityMeasurementApp {
 
     /** Keeps the UC1/UC2 API working while sharing one equality implementation. */
@@ -206,8 +206,13 @@ public class QuantityMeasurementApp {
 
     /** UC15 composition root: instantiate layers and delegate through the controller. */
     public static void main(String[] args) {
-        com.apps.quantitymeasurement.repository.IQuantityMeasurementRepository repository =
-                com.apps.quantitymeasurement.repository.QuantityMeasurementCacheRepository.getInstance();
+        com.apps.quantitymeasurement.util.ApplicationConfig config =
+                new com.apps.quantitymeasurement.util.ApplicationConfig();
+        java.util.logging.Logger logger =
+                java.util.logging.Logger.getLogger(QuantityMeasurementApp.class.getName());
+        try (com.apps.quantitymeasurement.repository.IQuantityMeasurementRepository repository =
+                     com.apps.quantitymeasurement.repository.QuantityMeasurementRepositoryFactory.create(config)) {
+        logger.info("Starting quantity application with " + config.repositoryType() + " repository");
         com.apps.quantitymeasurement.service.IQuantityMeasurementService service =
                 new com.apps.quantitymeasurement.service.QuantityMeasurementServiceImpl(repository);
         com.apps.quantitymeasurement.controller.QuantityMeasurementController controller =
@@ -227,6 +232,8 @@ public class QuantityMeasurementApp {
                 new com.apps.quantitymeasurement.model.QuantityDTO(50, "FAHRENHEIT", "TEMPERATURE");
         System.out.println(controller.performConversion(celsius, "FAHRENHEIT"));
         System.out.println(controller.performAddition(celsius, fahrenheit));
-        System.out.println("Recorded operations: " + repository.getAllMeasurements().size());
+        logger.info("Recorded operations: " + repository.getTotalCount());
+        logger.info(repository.getPoolStatistics());
+        }
     }
 }
