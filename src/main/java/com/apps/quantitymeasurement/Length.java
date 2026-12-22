@@ -3,34 +3,28 @@ package com.apps.quantitymeasurement;
 import java.util.Objects;
 
 /**
- * Immutable length value. Delegates all base-unit conversions to LengthUnit.
- * UC8: the unit enum is standalone, while Length manages comparisons and arithmetic.
+ * Compatibility facade for UC1-UC8. Shared algorithms now live in Quantity.
  */
 public final class Length {
-    private final double value;
-    private final LengthUnit unit;
+    private final Quantity<LengthUnit> quantity;
 
-    /** Construct a finite measurement with a supported unit. */
     public Length(double value, LengthUnit unit) {
-        if (!Double.isFinite(value)) {
-            throw new IllegalArgumentException("Length value must be finite and numeric");
-        }
-        this.unit = Objects.requireNonNull(unit, "Length unit must not be null");
-        this.value = value;
+        this.quantity = new Quantity<>(value, Objects.requireNonNull(unit, "Length unit must not be null"));
+    }
+
+    private Length(Quantity<LengthUnit> quantity) {
+        this.quantity = quantity;
     }
 
     public double getValue() {
-        return value;
+        return quantity.getValue();
     }
 
     public LengthUnit getUnit() {
-        return unit;
+        return quantity.getUnit();
     }
 
-    /**
-     * Convert using the FEET base unit; preserve double precision, without
-     * rounding. Nonfinite inputs/outputs and null units are invalid.
-     */
+    /** Existing UC5 static conversion API remains available. */
     public static double convert(double value, LengthUnit source, LengthUnit target) {
         if (!Double.isFinite(value)) {
             throw new IllegalArgumentException("Length value must be finite");
@@ -38,92 +32,54 @@ public final class Length {
         if (source == null || target == null) {
             throw new IllegalArgumentException("Source and target units must not be null");
         }
-        if (source == target) {
-            return value;
-        }
-        // Unit-specific formulas live in LengthUnit, not here.
-        return target.convertFromBaseUnit(source.convertToBaseUnit(value));
+        return new Quantity<>(value, source).convertTo(target).getValue();
     }
 
-    /** Convert without changing the original object. */
     public Length convertTo(LengthUnit target) {
-        return new Length(convert(value, unit, target), target);
+        return new Length(quantity.convertTo(target));
     }
 
-    /** UC6: return a new sum in this (first operand's) unit. */
     public Length add(Length other) {
-        return add(this, other, unit);
+        return add(this, other);
     }
 
-    /** UC7: return a new sum in the explicitly requested target unit. */
-    public Length add(Length other, LengthUnit targetUnit) {
-        return add(this, other, targetUnit);
+    public Length add(Length other, LengthUnit target) {
+        return add(this, other, target);
     }
 
-    /**
-     * Shared addition logic for all overloads; normalize to feet then convert.
-     * @throws IllegalArgumentException for null arguments or non-finite results
-     */
-    public static Length add(Length first, Length second, LengthUnit targetUnit) {
-        if (first == null || second == null || targetUnit == null) {
-            throw new IllegalArgumentException("Both lengths and target unit are required");
-        }
-        double sum = first.unit.convertToBaseUnit(first.value)
-                + second.unit.convertToBaseUnit(second.value);
-        if (!Double.isFinite(sum)) {
-            throw new IllegalArgumentException("Sum exceeds double range");
-        }
-        return new Length(targetUnit.convertFromBaseUnit(sum), targetUnit);
-    }
-
-    /** UC6: defaults to the first length's unit. */
     public static Length add(Length first, Length second) {
         if (first == null) {
             throw new IllegalArgumentException("First length is required");
         }
-        return add(first, second, first.unit);
+        return add(first, second, first.getUnit());
     }
 
-    /** Adds two raw lengths, expressing the sum in targetUnit. */
-    public static Length add(double firstValue, LengthUnit firstUnit,
-                             double secondValue, LengthUnit secondUnit,
-                             LengthUnit targetUnit) {
-        return add(new Length(firstValue, firstUnit),
-                new Length(secondValue, secondUnit), targetUnit);
-    }
-
-    /**
-     * Canonical equality key in feet. Normalize representational noise from
-     * mixed-unit floating-point conversions, without changing returned values.
-     * Signed zero is preserved to retain UC1-UC7 Double.compare semantics.
-     */
-    private double equalityKey() {
-        double feet = unit.convertToBaseUnit(value);
-        if (feet == 0.0 || !Double.isFinite(feet) || Math.abs(feet) >= 1e12) {
-            return feet;
+    public static Length add(Length first, Length second, LengthUnit target) {
+        if (first == null || second == null || target == null) {
+            throw new IllegalArgumentException("Both lengths and target unit are required");
         }
-        return Math.rint(feet * 1e12) / 1e12;
+        return new Length(first.quantity.add(second.quantity, target));
+    }
+
+    public static Length add(double firstValue, LengthUnit firstUnit,
+                             double secondValue, LengthUnit secondUnit, LengthUnit target) {
+        return add(new Length(firstValue, firstUnit), new Length(secondValue, secondUnit), target);
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (!(obj instanceof Length)) {
-            return false;
-        }
-        Length other = (Length) obj;
-        return Double.compare(equalityKey(), other.equalityKey()) == 0;
+        if (this == obj) return true;
+        if (!(obj instanceof Length)) return false;
+        return quantity.equals(((Length) obj).quantity);
     }
 
     @Override
     public int hashCode() {
-        return Double.hashCode(equalityKey());
+        return quantity.hashCode();
     }
 
     @Override
     public String toString() {
-        return "Length{value=" + value + ", unit=" + unit + "}";
+        return "Length{value=" + getValue() + ", unit=" + getUnit() + "}";
     }
 }

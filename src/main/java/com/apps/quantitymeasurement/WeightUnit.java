@@ -4,7 +4,7 @@ package com.apps.quantitymeasurement;
  * Standalone weight units expressed as kilograms per unit.
  * Conversion responsibility belongs to the enum, independent of length units.
  */
-public enum WeightUnit {
+public enum WeightUnit implements IMeasurable {
     KILOGRAM(1.0),
     GRAM(0.001),
     POUND(0.453592);
@@ -13,6 +13,16 @@ public enum WeightUnit {
 
     WeightUnit(double conversionFactor) {
         this.conversionFactor = conversionFactor;
+    }
+
+    @Override
+    public String getUnitName() {
+        return name();
+    }
+
+    @Override
+    public double equalityResolution() {
+        return 1e-5;
     }
 
     /** Returns the number of kilograms in one unit. */

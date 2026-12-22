@@ -3,7 +3,7 @@ package com.apps.quantitymeasurement;
 import com.apps.quantitymeasurement.LengthUnit;
 import java.util.Objects;
 
-/** Demonstrates unit equality and conversion for UC1 through UC9. */
+/** Demonstrates unit equality and conversion for UC1 through UC10. */
 public class QuantityMeasurementApp {
 
     /** Keeps the UC1/UC2 API working while sharing one equality implementation. */
@@ -162,6 +162,30 @@ public class QuantityMeasurementApp {
         return Weight.add(first, second, targetUnit);
     }
 
+    /** Generic equality demonstration for any measurement category. */
+    public static <U extends IMeasurable> boolean demonstrateEquality(
+            Quantity<U> first, Quantity<U> second) {
+        return Objects.requireNonNull(first, "First quantity is required").equals(second);
+    }
+
+    /** Generic conversion demonstration for any compatible unit enum. */
+    public static <U extends IMeasurable> Quantity<U> demonstrateConversion(
+            Quantity<U> quantity, U target) {
+        return Objects.requireNonNull(quantity, "Quantity is required").convertTo(target);
+    }
+
+    /** Generic addition demonstration, result in first operand's unit. */
+    public static <U extends IMeasurable> Quantity<U> demonstrateAddition(
+            Quantity<U> first, Quantity<U> second) {
+        return Objects.requireNonNull(first, "First quantity is required").add(second);
+    }
+
+    /** Generic addition demonstration with explicit target unit. */
+    public static <U extends IMeasurable> Quantity<U> demonstrateAddition(
+            Quantity<U> first, Quantity<U> second, U target) {
+        return Objects.requireNonNull(first, "First quantity is required").add(second, target);
+    }
+
     public static void main(String[] args) {
         System.out.println("12 Inches to Feet (enum): " + LengthUnit.INCHES.convertToBaseUnit(12.0));
         demonstrateFeetEquality();
@@ -204,5 +228,13 @@ public class QuantityMeasurementApp {
         System.out.println("Weight: 1 lb + 453.592 g in pounds: " +
                 demonstrateWeightAddition(new Weight(1.0, WeightUnit.POUND),
                         new Weight(453.592, WeightUnit.GRAM), WeightUnit.POUND));
+        Quantity<LengthUnit> feet = new Quantity<>(1.0, LengthUnit.FEET);
+        Quantity<LengthUnit> inches = new Quantity<>(12.0, LengthUnit.INCHES);
+        Quantity<WeightUnit> kilos = new Quantity<>(1.0, WeightUnit.KILOGRAM);
+        Quantity<WeightUnit> grams = new Quantity<>(1000.0, WeightUnit.GRAM);
+        System.out.println("Generic length equality: " + demonstrateEquality(feet, inches));
+        System.out.println("Generic weight equality: " + demonstrateEquality(kilos, grams));
+        System.out.println("Generic length conversion: " + demonstrateConversion(feet, LengthUnit.INCHES));
+        System.out.println("Generic weight addition: " + demonstrateAddition(kilos, grams));
     }
 }

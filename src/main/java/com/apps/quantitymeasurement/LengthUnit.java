@@ -5,7 +5,7 @@ package com.apps.quantitymeasurement;
  * The shared base unit is FEET. The centimeter factor retains the UC4
  * assignment approximation (1 cm = 0.393701 inches).
  */
-public enum LengthUnit {
+public enum LengthUnit implements IMeasurable {
     FEET(1.0),
     INCHES(1.0 / 12.0),
     YARDS(3.0),
@@ -15,6 +15,11 @@ public enum LengthUnit {
 
     LengthUnit(double conversionFactor) {
         this.conversionFactor = conversionFactor;
+    }
+
+    @Override
+    public String getUnitName() {
+        return name();
     }
 
     /** @return the number of feet in one unit of this enum constant */
