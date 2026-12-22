@@ -1,76 +1,75 @@
 package com.apps.quantitymeasurement;
 
-/** Equality comparisons for feet and inches, treated as separate units (UC1-UC2). */
+import com.apps.quantitymeasurement.Length.LengthUnit;
+
+/** Demonstrates length equality after consolidating feet and inches into Length (UC3). */
 public class QuantityMeasurementApp {
 
-    /** An immutable measurement expressed in feet. */
-    public static final class Feet {
-        private final double value;
+    /** Keeps the UC1/UC2 API working while sharing one equality implementation. */
+    private abstract static class LegacyMeasurement {
+        private final Length length;
 
+        private LegacyMeasurement(double value, LengthUnit unit) {
+            this.length = new Length(value, unit);
+        }
+
+        @Override
+        public final boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (obj == null || getClass() != obj.getClass()) {
+                return false;
+            }
+            LegacyMeasurement other = (LegacyMeasurement) obj;
+            return length.equals(other.length);
+        }
+
+        @Override
+        public final int hashCode() {
+            return length.hashCode();
+        }
+    }
+
+    /** Backward-compatible feet measurement for UC1 tests. */
+    public static final class Feet extends LegacyMeasurement {
         public Feet(double value) {
-            this.value = value;
-        }
-
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) {
-                return true;
-            }
-            if (obj == null || getClass() != obj.getClass()) {
-                return false;
-            }
-            Feet other = (Feet) obj;
-            return Double.compare(value, other.value) == 0;
-        }
-
-        @Override
-        public int hashCode() {
-            return Double.hashCode(value);
+            super(value, LengthUnit.FEET);
         }
     }
 
-    /** An immutable measurement expressed in inches. */
-    public static final class Inches {
-        private final double value;
-
+    /** Backward-compatible inches measurement for UC2 tests. */
+    public static final class Inches extends LegacyMeasurement {
         public Inches(double value) {
-            this.value = value;
-        }
-
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) {
-                return true;
-            }
-            if (obj == null || getClass() != obj.getClass()) {
-                return false;
-            }
-            Inches other = (Inches) obj;
-            return Double.compare(value, other.value) == 0;
-        }
-
-        @Override
-        public int hashCode() {
-            return Double.hashCode(value);
+            super(value, LengthUnit.INCHES);
         }
     }
 
-    /** Demonstrate equality of two hard-coded feet measurements. */
+    public static boolean demonstrateLengthEquality(Length first, Length second) {
+        return first.equals(second);
+    }
+
     public static void demonstrateFeetEquality() {
-        Feet first = new Feet(1.0);
-        Feet second = new Feet(1.0);
-        System.out.println("Feet: Equal (" + first.equals(second) + ")");
+        System.out.println("Feet: Equal (" + demonstrateLengthEquality(
+                new Length(1.0, LengthUnit.FEET),
+                new Length(1.0, LengthUnit.FEET)) + ")");
     }
 
-    /** Demonstrate equality of two hard-coded inch measurements. */
     public static void demonstrateInchesEquality() {
-        Inches first = new Inches(1.0);
-        Inches second = new Inches(1.0);
-        System.out.println("Inches: Equal (" + first.equals(second) + ")");
+        System.out.println("Inches: Equal (" + demonstrateLengthEquality(
+                new Length(1.0, LengthUnit.INCHES),
+                new Length(1.0, LengthUnit.INCHES)) + ")");
+    }
+
+    public static void demonstrateFeetInchesComparison() {
+        System.out.println("Feet to Inches: Equal (" + demonstrateLengthEquality(
+                new Length(1.0, LengthUnit.FEET),
+                new Length(12.0, LengthUnit.INCHES)) + ")");
     }
 
     public static void main(String[] args) {
         demonstrateFeetEquality();
         demonstrateInchesEquality();
+        demonstrateFeetInchesComparison();
     }
 }
