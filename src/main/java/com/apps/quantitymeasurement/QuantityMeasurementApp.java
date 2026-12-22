@@ -1,8 +1,9 @@
 package com.apps.quantitymeasurement;
 
 import com.apps.quantitymeasurement.Length.LengthUnit;
+import java.util.Objects;
 
-/** Demonstrates length equality after consolidating measurement units (UC1-UC4). */
+/** Demonstrates unit equality and conversion for UC1 through UC5. */
 public class QuantityMeasurementApp {
 
     /** Keeps the UC1/UC2 API working while sharing one equality implementation. */
@@ -67,12 +68,29 @@ public class QuantityMeasurementApp {
                 new Length(12.0, LengthUnit.INCHES)) + ")");
     }
 
-    /** Compare any supported pair without introducing separate unit-specific classes. */
+    /** Compare any supported unit pair without separate unit-specific classes. */
     public static boolean demonstrateLengthComparison(double firstValue, LengthUnit firstUnit,
                                                       double secondValue, LengthUnit secondUnit) {
         return demonstrateLengthEquality(
                 new Length(firstValue, firstUnit),
                 new Length(secondValue, secondUnit));
+    }
+
+    /**
+     * Demonstrates conversion from a numeric value and its unit.
+     * @return newly converted immutable Length
+     */
+    public static Length demonstrateLengthConversion(double value, LengthUnit fromUnit,
+                                                     LengthUnit toUnit) {
+        return new Length(value, fromUnit).convertTo(toUnit);
+    }
+
+    /**
+     * Overloaded conversion demonstration for an existing Length object.
+     * @return newly converted immutable Length
+     */
+    public static Length demonstrateLengthConversion(Length length, LengthUnit toUnit) {
+        return Objects.requireNonNull(length, "Length is required").convertTo(toUnit);
     }
 
     public static void main(String[] args) {
@@ -87,5 +105,13 @@ public class QuantityMeasurementApp {
                 demonstrateLengthComparison(2.0, LengthUnit.CENTIMETERS, 2.0, LengthUnit.CENTIMETERS) + ")");
         System.out.println("Centimeters to Inches: Equal (" +
                 demonstrateLengthComparison(1.0, LengthUnit.CENTIMETERS, 0.393701, LengthUnit.INCHES) + ")");
+
+        System.out.println("1 Feet to Inches: " + Length.convert(1.0, LengthUnit.FEET, LengthUnit.INCHES));
+        System.out.println("3 Yards to Feet: " + Length.convert(3.0, LengthUnit.YARDS, LengthUnit.FEET));
+        System.out.println("36 Inches to Yards: " + Length.convert(36.0, LengthUnit.INCHES, LengthUnit.YARDS));
+        System.out.println("1 Centimeter to Inches: " +
+                demonstrateLengthConversion(1.0, LengthUnit.CENTIMETERS, LengthUnit.INCHES).getValue());
+        System.out.println("0 Feet to Inches: " +
+                demonstrateLengthConversion(new Length(0.0, LengthUnit.FEET), LengthUnit.INCHES).getValue());
     }
 }

@@ -43,7 +43,7 @@ class LengthTest {
 
     @Test
     void testEquality_InvalidUnit() {
-        assertThrows(IllegalArgumentException.class, () -> LengthUnit.valueOf("YARDS"));
+        assertThrows(IllegalArgumentException.class, () -> LengthUnit.valueOf("METERS"));
     }
 
     @Test
