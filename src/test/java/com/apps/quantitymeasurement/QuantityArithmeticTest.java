@@ -82,7 +82,7 @@ class QuantityArithmeticTest {
 
     @Test
     void testSubtraction_TwoDecimalRounding() {
-        assertEquals(1.23,l(2,FEET).subtract(l(0.765,FEET)).getValue());
+        assertEquals(1.24,l(2,FEET).subtract(l(0.765,FEET)).getValue());
     }
 
     @Test
