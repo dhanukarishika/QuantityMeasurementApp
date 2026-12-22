@@ -41,7 +41,8 @@ class StandaloneLengthUnitTest {
         assertEquals(1.0, LengthUnit.YARDS.convertFromBaseUnit(3.0));
     }
     @Test void testConvertFromBaseUnit_FeetToCentimeters() {
-        assertEquals(30.48, LengthUnit.CENTIMETERS.convertFromBaseUnit(1.0), EPS);
+        // UC4 specifies an approximate cm-to-inch factor, so 30.48 cm is approximate.
+        assertEquals(30.48, LengthUnit.CENTIMETERS.convertFromBaseUnit(1.0), 2e-5);
     }
     @Test void testQuantityLengthRefactored_Equality() {
         assertEquals(new Length(1.0, LengthUnit.FEET), new Length(12.0, LengthUnit.INCHES));
