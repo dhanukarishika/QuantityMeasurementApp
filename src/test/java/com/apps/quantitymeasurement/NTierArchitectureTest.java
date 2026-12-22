@@ -133,7 +133,7 @@ class NTierArchitectureTest {
     }
     @Test void testServiceDivision() {
         QuantityMeasurementEntity entity = new QuantityMeasurementServiceImpl(repository()).divide(ft(2),in(12));
-        assertEquals(2,entity.getScalarResult());
+        assertEquals(2.0,entity.getScalarResult().doubleValue());
     }
     @Test void testServiceDivisionByZeroReturnsError() {
         assertTrue(new QuantityMeasurementServiceImpl(repository()).divide(ft(1),ft(0)).hasError());
@@ -178,8 +178,8 @@ class NTierArchitectureTest {
                 .getResultQuantity().getValue());
     }
     @Test void testControllerDivisionDelegates() {
-        assertEquals(2,controller(repository()).performDivision(ft(2),ft(1))
-                .getScalarResult());
+        assertEquals(2.0,controller(repository()).performDivision(ft(2),ft(1))
+                .getScalarResult().doubleValue());
     }
     @Test void testControllerReturnsError() {
         assertTrue(controller(repository()).performAddition(c(10),c(20)).hasError());
