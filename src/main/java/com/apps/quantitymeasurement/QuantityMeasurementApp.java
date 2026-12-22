@@ -3,7 +3,7 @@ package com.apps.quantitymeasurement;
 import com.apps.quantitymeasurement.LengthUnit;
 import java.util.Objects;
 
-/** Demonstrates unit equality and conversion for UC1 through UC8. */
+/** Demonstrates unit equality and conversion for UC1 through UC9. */
 public class QuantityMeasurementApp {
 
     /** Keeps the UC1/UC2 API working while sharing one equality implementation. */
@@ -128,6 +128,40 @@ public class QuantityMeasurementApp {
                 new Length(secondValue, secondUnit), targetUnit);
     }
 
+    /** Compare two weights without mixing length and weight categories. */
+    public static boolean demonstrateWeightEquality(Weight first, Weight second) {
+        return Objects.requireNonNull(first, "First weight is required").equals(second);
+    }
+
+    /** Compare two raw weight values with their weight units. */
+    public static boolean demonstrateWeightComparison(double firstValue, WeightUnit firstUnit,
+                                                      double secondValue, WeightUnit secondUnit) {
+        return demonstrateWeightEquality(new Weight(firstValue, firstUnit),
+                new Weight(secondValue, secondUnit));
+    }
+
+    /** Convert a raw weight value to another unit. */
+    public static Weight demonstrateWeightConversion(double value, WeightUnit fromUnit,
+                                                      WeightUnit targetUnit) {
+        return new Weight(value, fromUnit).convertTo(targetUnit);
+    }
+
+    /** Convert an existing immutable weight to another unit. */
+    public static Weight demonstrateWeightConversion(Weight weight, WeightUnit targetUnit) {
+        return Objects.requireNonNull(weight, "Weight is required").convertTo(targetUnit);
+    }
+
+    /** Add two weights using the first operand's unit. */
+    public static Weight demonstrateWeightAddition(Weight first, Weight second) {
+        return Weight.add(first, second);
+    }
+
+    /** Add two weights into an explicitly requested result unit. */
+    public static Weight demonstrateWeightAddition(Weight first, Weight second,
+                                                    WeightUnit targetUnit) {
+        return Weight.add(first, second, targetUnit);
+    }
+
     public static void main(String[] args) {
         System.out.println("12 Inches to Feet (enum): " + LengthUnit.INCHES.convertToBaseUnit(12.0));
         demonstrateFeetEquality();
@@ -160,5 +194,15 @@ public class QuantityMeasurementApp {
         System.out.println("5 Feet - 2 Feet in Inches = " +
                 demonstrateLengthAddition(5.0, LengthUnit.FEET,
                         -2.0, LengthUnit.FEET, LengthUnit.INCHES));
+        System.out.println("Weight: 1 kg == 1000 g: " +
+                demonstrateWeightComparison(1.0, WeightUnit.KILOGRAM, 1000.0, WeightUnit.GRAM));
+        System.out.println("Weight: 1 kg in grams: " +
+                demonstrateWeightConversion(1.0, WeightUnit.KILOGRAM, WeightUnit.GRAM));
+        System.out.println("Weight: 1 kg + 1000 g: " +
+                demonstrateWeightAddition(new Weight(1.0, WeightUnit.KILOGRAM),
+                        new Weight(1000.0, WeightUnit.GRAM)));
+        System.out.println("Weight: 1 lb + 453.592 g in pounds: " +
+                demonstrateWeightAddition(new Weight(1.0, WeightUnit.POUND),
+                        new Weight(453.592, WeightUnit.GRAM), WeightUnit.POUND));
     }
 }
