@@ -15,3 +15,8 @@ dist/
 
 # OS files
 .DS_Store
+
+# Local H2 database files (never commit application history)
+data/
+*.mv.db
+*.trace.db
