@@ -3,7 +3,7 @@ package com.apps.quantitymeasurement;
 import com.apps.quantitymeasurement.Length.LengthUnit;
 import java.util.Objects;
 
-/** Demonstrates unit equality and conversion for UC1 through UC6. */
+/** Demonstrates unit equality and conversion for UC1 through UC7. */
 public class QuantityMeasurementApp {
 
     /** Keeps the UC1/UC2 API working while sharing one equality implementation. */
@@ -108,6 +108,26 @@ public class QuantityMeasurementApp {
                                          new Length(secondValue, secondUnit));
     }
 
+    /**
+     * Demonstrates addition with an explicitly selected result unit.
+     * Keeps UC6's two-argument overload unchanged.
+     */
+    public static Length demonstrateLengthAddition(Length first, Length second,
+                                                   LengthUnit targetUnit) {
+        if (first == null) {
+            throw new IllegalArgumentException("First length must not be null");
+        }
+        return first.add(second, targetUnit);
+    }
+
+    /** Overload for raw values when the caller supplies a result unit. */
+    public static Length demonstrateLengthAddition(double firstValue, LengthUnit firstUnit,
+                                                   double secondValue, LengthUnit secondUnit,
+                                                   LengthUnit targetUnit) {
+        return demonstrateLengthAddition(new Length(firstValue, firstUnit),
+                new Length(secondValue, secondUnit), targetUnit);
+    }
+
     public static void main(String[] args) {
         demonstrateFeetEquality();
         demonstrateInchesEquality();
@@ -133,5 +153,11 @@ public class QuantityMeasurementApp {
                 new Length(1.0, LengthUnit.FEET), new Length(12.0, LengthUnit.INCHES)));
         System.out.println("1 Yard + 3 Feet = " + demonstrateLengthAddition(
                 new Length(1.0, LengthUnit.YARDS), new Length(3.0, LengthUnit.FEET)));
+        System.out.println("1 Foot + 12 Inches in Yards = " +
+                demonstrateLengthAddition(new Length(1.0, LengthUnit.FEET),
+                        new Length(12.0, LengthUnit.INCHES), LengthUnit.YARDS));
+        System.out.println("5 Feet - 2 Feet in Inches = " +
+                demonstrateLengthAddition(5.0, LengthUnit.FEET,
+                        -2.0, LengthUnit.FEET, LengthUnit.INCHES));
     }
 }

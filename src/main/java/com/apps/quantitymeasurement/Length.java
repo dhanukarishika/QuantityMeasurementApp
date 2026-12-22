@@ -4,7 +4,7 @@ import java.util.Objects;
 
 /**
  * Immutable length value supporting equality and unit conversion.
- * Conversion factors use inches as the common base unit (UC3-UC6).
+ * Conversion factors use inches as the common base unit (UC3-UC7).
  */
 public final class Length {
 
@@ -111,6 +111,19 @@ public final class Length {
      */
     public Length add(Length other) {
         return add(this, other, unit);
+    }
+
+    /**
+     * Adds another measurement and expresses the sum in the caller-selected unit.
+     * Existing UC6 add(other) retains its original first-operand-unit behavior.
+     *
+     * @param other measurement to add (non-null)
+     * @param targetUnit supported unit for the result (non-null)
+     * @return a new immutable length expressed in targetUnit
+     * @throws IllegalArgumentException for null inputs or non-finite results
+     */
+    public Length add(Length other, LengthUnit targetUnit) {
+        return add(this, other, targetUnit);
     }
 
     /**
