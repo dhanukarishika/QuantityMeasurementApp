@@ -1,9 +1,9 @@
 package com.apps.quantitymeasurement;
 
-import com.apps.quantitymeasurement.Length.LengthUnit;
+import com.apps.quantitymeasurement.LengthUnit;
 import java.util.Objects;
 
-/** Demonstrates unit equality and conversion for UC1 through UC7. */
+/** Demonstrates unit equality and conversion for UC1 through UC8. */
 public class QuantityMeasurementApp {
 
     /** Keeps the UC1/UC2 API working while sharing one equality implementation. */
@@ -129,6 +129,7 @@ public class QuantityMeasurementApp {
     }
 
     public static void main(String[] args) {
+        System.out.println("12 Inches to Feet (enum): " + LengthUnit.INCHES.convertToBaseUnit(12.0));
         demonstrateFeetEquality();
         demonstrateInchesEquality();
         demonstrateFeetInchesComparison();

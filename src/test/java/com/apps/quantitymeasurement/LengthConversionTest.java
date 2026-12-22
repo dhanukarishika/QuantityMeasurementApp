@@ -1,6 +1,6 @@
 package com.apps.quantitymeasurement;
 
-import com.apps.quantitymeasurement.Length.LengthUnit;
+import com.apps.quantitymeasurement.LengthUnit;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -159,7 +159,7 @@ class LengthConversionTest {
     }
 
     @Test void testConversion_ConversionFactorMaintained() {
-        assertEquals(0.393701, LengthUnit.CENTIMETERS.getConversionFactor());
+        assertEquals(0.393701 / 12.0, LengthUnit.CENTIMETERS.getConversionFactor());
     }
 
     @Test void testConversion_EqualityRegression() {

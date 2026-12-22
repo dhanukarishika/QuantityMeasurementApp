@@ -3,40 +3,14 @@ package com.apps.quantitymeasurement;
 import java.util.Objects;
 
 /**
- * Immutable length value supporting equality and unit conversion.
- * Conversion factors use inches as the common base unit (UC3-UC7).
+ * Immutable length value. Delegates all base-unit conversions to LengthUnit.
+ * UC8: the unit enum is standalone, while Length manages comparisons and arithmetic.
  */
 public final class Length {
-
-    /** Conversion factors representing the number of inches in one unit. */
-    public enum LengthUnit {
-        FEET(12.0),
-        INCHES(1.0),
-        YARDS(36.0),
-        CENTIMETERS(0.393701);
-
-        private final double conversionFactor;
-
-        LengthUnit(double conversionFactor) {
-            this.conversionFactor = conversionFactor;
-        }
-
-        public double getConversionFactor() {
-            return conversionFactor;
-        }
-    }
-
     private final double value;
     private final LengthUnit unit;
 
-    /**
-     * Creates an immutable length measurement.
-     *
-     * @param value finite numeric length, including zero and negative values
-     * @param unit supported length unit
-     * @throws IllegalArgumentException if value is NaN or infinite
-     * @throws NullPointerException if unit is null (UC3/UC4 behavior)
-     */
+    /** Construct a finite measurement with a supported unit. */
     public Length(double value, LengthUnit unit) {
         if (!Double.isFinite(value)) {
             throw new IllegalArgumentException("Length value must be finite and numeric");
@@ -53,23 +27,9 @@ public final class Length {
         return unit;
     }
 
-    private double toBaseUnit() {
-        return value * unit.getConversionFactor();
-    }
-
     /**
-     * Convert a finite length between supported units without rounding.
-     *
-     * <p>Each factor measures inches per unit. Conversion uses
-     * value * (source factor / target factor). The result is subject to normal
-     * double floating-point rounding; callers can use an epsilon for assertions.
-     *
-     * @param value finite source length
-     * @param source source unit (non-null)
-     * @param target target unit (non-null)
-     * @return numeric length expressed in target units
-     * @throws IllegalArgumentException for null units, non-finite inputs, or
-     *         conversion overflow to a non-finite result
+     * Convert using the FEET base unit; preserve double precision, without
+     * rounding. Nonfinite inputs/outputs and null units are invalid.
      */
     public static double convert(double value, LengthUnit source, LengthUnit target) {
         if (!Double.isFinite(value)) {
@@ -81,74 +41,42 @@ public final class Length {
         if (source == target) {
             return value;
         }
-
-        // Compute the ratio first to avoid avoidable intermediate overflow.
-        double converted = value * (source.getConversionFactor() / target.getConversionFactor());
-        if (!Double.isFinite(converted)) {
-            throw new IllegalArgumentException("Converted length exceeds double range");
-        }
-        return converted;
+        // Unit-specific formulas live in LengthUnit, not here.
+        return target.convertFromBaseUnit(source.convertToBaseUnit(value));
     }
 
-    /**
-     * Converts this measurement to another unit without changing the original.
-     *
-     * @param target target unit
-     * @return a new immutable Length with its value expressed in target units
-     * @throws IllegalArgumentException if target is null or conversion overflows
-     */
+    /** Convert without changing the original object. */
     public Length convertTo(LengthUnit target) {
         return new Length(convert(value, unit, target), target);
     }
 
-    /**
-     * Adds another length, returning a new length in this object's unit.
-     * Neither operand is modified. Intermediate values are normalized to inches.
-     *
-     * @param other the length to add
-     * @return a new length in the first operand's unit
-     * @throws IllegalArgumentException if other is null or arithmetic overflows
-     */
+    /** UC6: return a new sum in this (first operand's) unit. */
     public Length add(Length other) {
         return add(this, other, unit);
     }
 
-    /**
-     * Adds another measurement and expresses the sum in the caller-selected unit.
-     * Existing UC6 add(other) retains its original first-operand-unit behavior.
-     *
-     * @param other measurement to add (non-null)
-     * @param targetUnit supported unit for the result (non-null)
-     * @return a new immutable length expressed in targetUnit
-     * @throws IllegalArgumentException for null inputs or non-finite results
-     */
+    /** UC7: return a new sum in the explicitly requested target unit. */
     public Length add(Length other, LengthUnit targetUnit) {
         return add(this, other, targetUnit);
     }
 
     /**
-     * Adds lengths into an explicitly requested result unit.
-     *
-     * @param first first length (non-null)
-     * @param second second length (non-null)
-     * @param targetUnit result unit (non-null)
-     * @return new immutable sum expressed in targetUnit
-     * @throws IllegalArgumentException for null inputs or non-finite results
+     * Shared addition logic for all overloads; normalize to feet then convert.
+     * @throws IllegalArgumentException for null arguments or non-finite results
      */
     public static Length add(Length first, Length second, LengthUnit targetUnit) {
         if (first == null || second == null || targetUnit == null) {
             throw new IllegalArgumentException("Both lengths and target unit are required");
         }
-        double firstBase = convert(first.value, first.unit, LengthUnit.INCHES);
-        double secondBase = convert(second.value, second.unit, LengthUnit.INCHES);
-        double baseSum = firstBase + secondBase;
-        if (!Double.isFinite(baseSum)) {
+        double sum = first.unit.convertToBaseUnit(first.value)
+                + second.unit.convertToBaseUnit(second.value);
+        if (!Double.isFinite(sum)) {
             throw new IllegalArgumentException("Sum exceeds double range");
         }
-        return new Length(convert(baseSum, LengthUnit.INCHES, targetUnit), targetUnit);
+        return new Length(targetUnit.convertFromBaseUnit(sum), targetUnit);
     }
 
-    /** Adds lengths and returns the result in the first operand's unit. */
+    /** UC6: defaults to the first length's unit. */
     public static Length add(Length first, Length second) {
         if (first == null) {
             throw new IllegalArgumentException("First length is required");
@@ -156,12 +84,25 @@ public final class Length {
         return add(first, second, first.unit);
     }
 
-    /** Overloaded addition API accepting raw values and an explicit result unit. */
+    /** Adds two raw lengths, expressing the sum in targetUnit. */
     public static Length add(double firstValue, LengthUnit firstUnit,
                              double secondValue, LengthUnit secondUnit,
                              LengthUnit targetUnit) {
         return add(new Length(firstValue, firstUnit),
-                   new Length(secondValue, secondUnit), targetUnit);
+                new Length(secondValue, secondUnit), targetUnit);
+    }
+
+    /**
+     * Canonical equality key in feet. Normalize representational noise from
+     * mixed-unit floating-point conversions, without changing returned values.
+     * Signed zero is preserved to retain UC1-UC7 Double.compare semantics.
+     */
+    private double equalityKey() {
+        double feet = unit.convertToBaseUnit(value);
+        if (feet == 0.0 || !Double.isFinite(feet) || Math.abs(feet) >= 1e12) {
+            return feet;
+        }
+        return Math.rint(feet * 1e12) / 1e12;
     }
 
     @Override
@@ -173,12 +114,12 @@ public final class Length {
             return false;
         }
         Length other = (Length) obj;
-        return Double.compare(toBaseUnit(), other.toBaseUnit()) == 0;
+        return Double.compare(equalityKey(), other.equalityKey()) == 0;
     }
 
     @Override
     public int hashCode() {
-        return Double.hashCode(toBaseUnit());
+        return Double.hashCode(equalityKey());
     }
 
     @Override

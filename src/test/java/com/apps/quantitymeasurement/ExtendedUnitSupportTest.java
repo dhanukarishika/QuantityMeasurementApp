@@ -1,6 +1,6 @@
 package com.apps.quantitymeasurement;
 
-import com.apps.quantitymeasurement.Length.LengthUnit;
+import com.apps.quantitymeasurement.LengthUnit;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -120,11 +120,11 @@ class ExtendedUnitSupportTest {
     }
 
     @Test void testLengthUnit_YardConversionFactor() {
-        assertEquals(36.0, LengthUnit.YARDS.getConversionFactor());
+        assertEquals(3.0, LengthUnit.YARDS.getConversionFactor());
     }
 
     @Test void testLengthUnit_CentimeterConversionFactor() {
-        assertEquals(0.393701, LengthUnit.CENTIMETERS.getConversionFactor());
+        assertEquals(0.393701 / 12.0, LengthUnit.CENTIMETERS.getConversionFactor());
     }
 
     @Test void testLengthUnit_UnsupportedUnit() {
