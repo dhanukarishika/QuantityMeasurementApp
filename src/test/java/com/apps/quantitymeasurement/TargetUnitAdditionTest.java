@@ -61,7 +61,7 @@ class TargetUnitAdditionTest {
 
     @Test void testAddition_ExplicitTargetUnit_NullTargetUnit() {
         assertThrows(IllegalArgumentException.class,
-                () -> length(1, LengthUnit.FEET).add(length(12, LengthUnit.INCHES), null));
+                () -> length(1, LengthUnit.FEET).add(length(12, LengthUnit.INCHES), (LengthUnit) null));
     }
 
     @Test void testAddition_ExplicitTargetUnit_NullOperand() {
