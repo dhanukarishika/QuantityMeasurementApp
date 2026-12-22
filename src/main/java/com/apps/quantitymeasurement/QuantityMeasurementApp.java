@@ -3,7 +3,7 @@ package com.apps.quantitymeasurement;
 import com.apps.quantitymeasurement.LengthUnit;
 import java.util.Objects;
 
-/** Demonstrates unit equality and conversion for UC1 through UC12. */
+/** Demonstrates unit equality and conversion for UC1 through UC14. */
 public class QuantityMeasurementApp {
 
     /** Keeps the UC1/UC2 API working while sharing one equality implementation. */
@@ -263,5 +263,19 @@ public class QuantityMeasurementApp {
                 new Quantity<>(10, WeightUnit.KILOGRAM), new Quantity<>(5, WeightUnit.KILOGRAM)));
         System.out.println("5 litres - 500 millilitres: " + demonstrateSubtraction(
                 new Quantity<>(5, VolumeUnit.LITRE), new Quantity<>(500, VolumeUnit.MILLILITRE)));
+        Quantity<TemperatureUnit> zeroC = new Quantity<>(0.0, TemperatureUnit.CELSIUS);
+        Quantity<TemperatureUnit> freezingF = new Quantity<>(32.0, TemperatureUnit.FAHRENHEIT);
+        System.out.println("0 Celsius equals 32 Fahrenheit: " +
+                demonstrateEquality(zeroC, freezingF));
+        System.out.println("100 Celsius to Fahrenheit: " +
+                demonstrateConversion(new Quantity<>(100.0, TemperatureUnit.CELSIUS),
+                        TemperatureUnit.FAHRENHEIT));
+        System.out.println("0 Celsius to Kelvin: " +
+                demonstrateConversion(zeroC, TemperatureUnit.KELVIN));
+        try {
+            demonstrateAddition(zeroC, new Quantity<>(50.0, TemperatureUnit.CELSIUS));
+        } catch (UnsupportedOperationException ex) {
+            System.out.println("Temperature addition rejected: " + ex.getMessage());
+        }
     }
 }

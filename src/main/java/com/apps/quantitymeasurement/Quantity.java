@@ -100,6 +100,8 @@ public final class Quantity<U extends IMeasurable> {
      */
     private double performBaseArithmetic(Quantity<U> other,
                                          ArithmeticOperation operation) {
+        // The category decides whether this operation is meaningful.
+        unit.validateOperationSupport(operation.name());
         double left = unit.convertToBaseUnit(value);
         double right = other.unit.convertToBaseUnit(other.value);
         if (operation == ArithmeticOperation.DIVIDE && other.value == 0.0) {
