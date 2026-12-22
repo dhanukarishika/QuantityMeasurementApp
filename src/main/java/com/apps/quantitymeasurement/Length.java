@@ -2,13 +2,15 @@ package com.apps.quantitymeasurement;
 
 import java.util.Objects;
 
-/** A length measurement with a unit; shared model for feet and inches (UC3). */
+/** A length measurement with a unit; shared model for supported length units (UC3-UC4). */
 public final class Length {
 
     /** Conversion factors into the common base unit, inches. */
     public enum LengthUnit {
         FEET(12.0),
-        INCHES(1.0);
+        INCHES(1.0),
+        YARDS(36.0),
+        CENTIMETERS(0.393701);
 
         private final double conversionFactor;
 
