@@ -3,7 +3,7 @@ package com.apps.quantitymeasurement;
 import com.apps.quantitymeasurement.LengthUnit;
 import java.util.Objects;
 
-/** Demonstrates unit equality and conversion for UC1 through UC10. */
+/** Demonstrates unit equality and conversion for UC1 through UC12. */
 public class QuantityMeasurementApp {
 
     /** Keeps the UC1/UC2 API working while sharing one equality implementation. */
@@ -186,6 +186,24 @@ public class QuantityMeasurementApp {
         return Objects.requireNonNull(first, "First quantity is required").add(second, target);
     }
 
+    /** Generic subtraction, returning the difference in the first unit. */
+    public static <U extends IMeasurable> Quantity<U> demonstrateSubtraction(
+            Quantity<U> first, Quantity<U> second) {
+        return Objects.requireNonNull(first, "First quantity is required").subtract(second);
+    }
+
+    /** Generic subtraction with an explicitly selected result unit. */
+    public static <U extends IMeasurable> Quantity<U> demonstrateSubtraction(
+            Quantity<U> first, Quantity<U> second, U target) {
+        return Objects.requireNonNull(first, "First quantity is required").subtract(second, target);
+    }
+
+    /** Generic division returning a dimensionless double. */
+    public static <U extends IMeasurable> double demonstrateDivision(
+            Quantity<U> first, Quantity<U> second) {
+        return Objects.requireNonNull(first, "First quantity is required").divide(second);
+    }
+
     public static void main(String[] args) {
         System.out.println("12 Inches to Feet (enum): " + LengthUnit.INCHES.convertToBaseUnit(12.0));
         demonstrateFeetEquality();
@@ -236,5 +254,14 @@ public class QuantityMeasurementApp {
         System.out.println("Generic weight equality: " + demonstrateEquality(kilos, grams));
         System.out.println("Generic length conversion: " + demonstrateConversion(feet, LengthUnit.INCHES));
         System.out.println("Generic weight addition: " + demonstrateAddition(kilos, grams));
+        System.out.println("10 feet - 6 inches: " + demonstrateSubtraction(
+                new Quantity<>(10, LengthUnit.FEET), new Quantity<>(6, LengthUnit.INCHES)));
+        System.out.println("10 feet - 6 inches (inches): " + demonstrateSubtraction(
+                new Quantity<>(10, LengthUnit.FEET), new Quantity<>(6, LengthUnit.INCHES),
+                LengthUnit.INCHES));
+        System.out.println("10 kg / 5 kg: " + demonstrateDivision(
+                new Quantity<>(10, WeightUnit.KILOGRAM), new Quantity<>(5, WeightUnit.KILOGRAM)));
+        System.out.println("5 litres - 500 millilitres: " + demonstrateSubtraction(
+                new Quantity<>(5, VolumeUnit.LITRE), new Quantity<>(500, VolumeUnit.MILLILITRE)));
     }
 }

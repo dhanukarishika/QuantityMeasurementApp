@@ -71,6 +71,75 @@ public final class Quantity<U extends IMeasurable> {
     }
 
     /**
+     * Returns the difference in this quantity's unit. Subtraction is not
+     * commutative; the result does not mutate either operand.
+     *
+     * @param other quantity to subtract, of the same measurement category
+     * @return new quantity rounded to two decimal places
+     * @throws IllegalArgumentException for null or incompatible operands
+     */
+    public Quantity<U> subtract(Quantity<U> other) {
+        return subtract(other, unit);
+    }
+
+    /**
+     * Subtracts a compatible quantity and expresses the result in target.
+     *
+     * @param other quantity to subtract
+     * @param target non-null target unit of the same category
+     * @return new quantity, rounded to two decimal places using Math.round
+     * @throws IllegalArgumentException for null, incompatible, or overflowing inputs
+     */
+    public Quantity<U> subtract(Quantity<U> other, U target) {
+        if (other == null) {
+            throw new IllegalArgumentException("Other quantity must not be null");
+        }
+        requireCompatible(other.unit);
+        requireCompatible(target);
+        double difference = unit.convertToBaseUnit(value)
+                - other.unit.convertToBaseUnit(other.value);
+        if (!Double.isFinite(difference)) {
+            throw new IllegalArgumentException("Difference exceeds double range");
+        }
+        double converted = target.convertFromBaseUnit(difference);
+        // Preserve large finite magnitudes rather than overflowing scaled rounding.
+        if (Math.abs(converted) > 1e14) {
+            return new Quantity<>(converted, target);
+        }
+        double rounded = Math.round(converted * 100.0) / 100.0;
+        return new Quantity<>(rounded, target);
+    }
+
+    /**
+     * Divides this measurement by another measurement of the same category.
+     * Units cancel and the answer is a dimensionless double, not a Quantity.
+     *
+     * @param other non-null divisor of the same category
+     * @return finite dimensionless ratio without rounding
+     * @throws ArithmeticException when dividing by zero or producing nonfinite ratio
+     * @throws IllegalArgumentException for null or incompatible quantities
+     */
+    public double divide(Quantity<U> other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Divisor must not be null");
+        }
+        requireCompatible(other.unit);
+        if (other.value == 0.0) {
+            throw new ArithmeticException("Cannot divide by zero quantity");
+        }
+        double numerator = unit.convertToBaseUnit(value);
+        double denominator = other.unit.convertToBaseUnit(other.value);
+        if (denominator == 0.0) {
+            throw new ArithmeticException("Cannot divide by zero quantity");
+        }
+        double result = numerator / denominator;
+        if (!Double.isFinite(result)) {
+            throw new ArithmeticException("Division result exceeds double range");
+        }
+        return result;
+    }
+
+    /**
      * Equal quantities have the same canonical quantized base-unit key.
      * This makes equals transitive and hashCode consistent even when some
      * published cross-unit factors are approximate.
