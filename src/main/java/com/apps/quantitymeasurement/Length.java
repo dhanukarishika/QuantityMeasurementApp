@@ -4,7 +4,7 @@ import java.util.Objects;
 
 /**
  * Immutable length value supporting equality and unit conversion.
- * Conversion factors use inches as the common base unit (UC3-UC5).
+ * Conversion factors use inches as the common base unit (UC3-UC6).
  */
 public final class Length {
 
@@ -99,6 +99,56 @@ public final class Length {
      */
     public Length convertTo(LengthUnit target) {
         return new Length(convert(value, unit, target), target);
+    }
+
+    /**
+     * Adds another length, returning a new length in this object's unit.
+     * Neither operand is modified. Intermediate values are normalized to inches.
+     *
+     * @param other the length to add
+     * @return a new length in the first operand's unit
+     * @throws IllegalArgumentException if other is null or arithmetic overflows
+     */
+    public Length add(Length other) {
+        return add(this, other, unit);
+    }
+
+    /**
+     * Adds lengths into an explicitly requested result unit.
+     *
+     * @param first first length (non-null)
+     * @param second second length (non-null)
+     * @param targetUnit result unit (non-null)
+     * @return new immutable sum expressed in targetUnit
+     * @throws IllegalArgumentException for null inputs or non-finite results
+     */
+    public static Length add(Length first, Length second, LengthUnit targetUnit) {
+        if (first == null || second == null || targetUnit == null) {
+            throw new IllegalArgumentException("Both lengths and target unit are required");
+        }
+        double firstBase = convert(first.value, first.unit, LengthUnit.INCHES);
+        double secondBase = convert(second.value, second.unit, LengthUnit.INCHES);
+        double baseSum = firstBase + secondBase;
+        if (!Double.isFinite(baseSum)) {
+            throw new IllegalArgumentException("Sum exceeds double range");
+        }
+        return new Length(convert(baseSum, LengthUnit.INCHES, targetUnit), targetUnit);
+    }
+
+    /** Adds lengths and returns the result in the first operand's unit. */
+    public static Length add(Length first, Length second) {
+        if (first == null) {
+            throw new IllegalArgumentException("First length is required");
+        }
+        return add(first, second, first.unit);
+    }
+
+    /** Overloaded addition API accepting raw values and an explicit result unit. */
+    public static Length add(double firstValue, LengthUnit firstUnit,
+                             double secondValue, LengthUnit secondUnit,
+                             LengthUnit targetUnit) {
+        return add(new Length(firstValue, firstUnit),
+                   new Length(secondValue, secondUnit), targetUnit);
     }
 
     @Override

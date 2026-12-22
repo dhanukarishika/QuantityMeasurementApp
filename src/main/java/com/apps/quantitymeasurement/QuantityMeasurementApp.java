@@ -3,7 +3,7 @@ package com.apps.quantitymeasurement;
 import com.apps.quantitymeasurement.Length.LengthUnit;
 import java.util.Objects;
 
-/** Demonstrates unit equality and conversion for UC1 through UC5. */
+/** Demonstrates unit equality and conversion for UC1 through UC6. */
 public class QuantityMeasurementApp {
 
     /** Keeps the UC1/UC2 API working while sharing one equality implementation. */
@@ -93,6 +93,21 @@ public class QuantityMeasurementApp {
         return Objects.requireNonNull(length, "Length is required").convertTo(toUnit);
     }
 
+    /** Adds the second length to the first, returning a new length in the first unit. */
+    public static Length demonstrateLengthAddition(Length first, Length second) {
+        if (first == null) {
+            throw new IllegalArgumentException("First length must not be null");
+        }
+        return first.add(second);
+    }
+
+    /** Overloaded demonstration using raw values and units. */
+    public static Length demonstrateLengthAddition(double firstValue, LengthUnit firstUnit,
+                                                   double secondValue, LengthUnit secondUnit) {
+        return demonstrateLengthAddition(new Length(firstValue, firstUnit),
+                                         new Length(secondValue, secondUnit));
+    }
+
     public static void main(String[] args) {
         demonstrateFeetEquality();
         demonstrateInchesEquality();
@@ -113,5 +128,10 @@ public class QuantityMeasurementApp {
                 demonstrateLengthConversion(1.0, LengthUnit.CENTIMETERS, LengthUnit.INCHES).getValue());
         System.out.println("0 Feet to Inches: " +
                 demonstrateLengthConversion(new Length(0.0, LengthUnit.FEET), LengthUnit.INCHES).getValue());
+
+        System.out.println("1 Foot + 12 Inches = " + demonstrateLengthAddition(
+                new Length(1.0, LengthUnit.FEET), new Length(12.0, LengthUnit.INCHES)));
+        System.out.println("1 Yard + 3 Feet = " + demonstrateLengthAddition(
+                new Length(1.0, LengthUnit.YARDS), new Length(3.0, LengthUnit.FEET)));
     }
 }
