@@ -1,0 +1,17 @@
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Compiled files and build output
+*.class
+*.jar
+*.log
+target/
+bin/
+build/
+out/
+dist/
+
+# OS files
+.DS_Store
