@@ -3,7 +3,7 @@ package com.apps.quantitymeasurement;
 import com.apps.quantitymeasurement.LengthUnit;
 import java.util.Objects;
 
-/** Demonstrates unit equality and conversion for UC1 through UC14. */
+/** Demonstrates unit equality and conversion for UC1 through UC15. */
 public class QuantityMeasurementApp {
 
     /** Keeps the UC1/UC2 API working while sharing one equality implementation. */
@@ -204,78 +204,29 @@ public class QuantityMeasurementApp {
         return Objects.requireNonNull(first, "First quantity is required").divide(second);
     }
 
+    /** UC15 composition root: instantiate layers and delegate through the controller. */
     public static void main(String[] args) {
-        System.out.println("12 Inches to Feet (enum): " + LengthUnit.INCHES.convertToBaseUnit(12.0));
-        demonstrateFeetEquality();
-        demonstrateInchesEquality();
-        demonstrateFeetInchesComparison();
-        System.out.println("Yards to Feet: Equal (" +
-                demonstrateLengthComparison(1.0, LengthUnit.YARDS, 3.0, LengthUnit.FEET) + ")");
-        System.out.println("Yards to Inches: Equal (" +
-                demonstrateLengthComparison(1.0, LengthUnit.YARDS, 36.0, LengthUnit.INCHES) + ")");
-        System.out.println("Centimeters to Centimeters: Equal (" +
-                demonstrateLengthComparison(2.0, LengthUnit.CENTIMETERS, 2.0, LengthUnit.CENTIMETERS) + ")");
-        System.out.println("Centimeters to Inches: Equal (" +
-                demonstrateLengthComparison(1.0, LengthUnit.CENTIMETERS, 0.393701, LengthUnit.INCHES) + ")");
+        com.apps.quantitymeasurement.repository.IQuantityMeasurementRepository repository =
+                com.apps.quantitymeasurement.repository.QuantityMeasurementCacheRepository.getInstance();
+        com.apps.quantitymeasurement.service.IQuantityMeasurementService service =
+                new com.apps.quantitymeasurement.service.QuantityMeasurementServiceImpl(repository);
+        com.apps.quantitymeasurement.controller.QuantityMeasurementController controller =
+                new com.apps.quantitymeasurement.controller.QuantityMeasurementController(service);
 
-        System.out.println("1 Feet to Inches: " + Length.convert(1.0, LengthUnit.FEET, LengthUnit.INCHES));
-        System.out.println("3 Yards to Feet: " + Length.convert(3.0, LengthUnit.YARDS, LengthUnit.FEET));
-        System.out.println("36 Inches to Yards: " + Length.convert(36.0, LengthUnit.INCHES, LengthUnit.YARDS));
-        System.out.println("1 Centimeter to Inches: " +
-                demonstrateLengthConversion(1.0, LengthUnit.CENTIMETERS, LengthUnit.INCHES).getValue());
-        System.out.println("0 Feet to Inches: " +
-                demonstrateLengthConversion(new Length(0.0, LengthUnit.FEET), LengthUnit.INCHES).getValue());
+        com.apps.quantitymeasurement.model.QuantityDTO foot =
+                new com.apps.quantitymeasurement.model.QuantityDTO(1, "FEET", "LENGTH");
+        com.apps.quantitymeasurement.model.QuantityDTO inches =
+                new com.apps.quantitymeasurement.model.QuantityDTO(12, "INCHES", "LENGTH");
+        System.out.println(controller.performComparison(foot, inches));
+        System.out.println(controller.performAddition(foot, inches, "INCHES"));
+        System.out.println(controller.performConversion(foot, "YARDS"));
 
-        System.out.println("1 Foot + 12 Inches = " + demonstrateLengthAddition(
-                new Length(1.0, LengthUnit.FEET), new Length(12.0, LengthUnit.INCHES)));
-        System.out.println("1 Yard + 3 Feet = " + demonstrateLengthAddition(
-                new Length(1.0, LengthUnit.YARDS), new Length(3.0, LengthUnit.FEET)));
-        System.out.println("1 Foot + 12 Inches in Yards = " +
-                demonstrateLengthAddition(new Length(1.0, LengthUnit.FEET),
-                        new Length(12.0, LengthUnit.INCHES), LengthUnit.YARDS));
-        System.out.println("5 Feet - 2 Feet in Inches = " +
-                demonstrateLengthAddition(5.0, LengthUnit.FEET,
-                        -2.0, LengthUnit.FEET, LengthUnit.INCHES));
-        System.out.println("Weight: 1 kg == 1000 g: " +
-                demonstrateWeightComparison(1.0, WeightUnit.KILOGRAM, 1000.0, WeightUnit.GRAM));
-        System.out.println("Weight: 1 kg in grams: " +
-                demonstrateWeightConversion(1.0, WeightUnit.KILOGRAM, WeightUnit.GRAM));
-        System.out.println("Weight: 1 kg + 1000 g: " +
-                demonstrateWeightAddition(new Weight(1.0, WeightUnit.KILOGRAM),
-                        new Weight(1000.0, WeightUnit.GRAM)));
-        System.out.println("Weight: 1 lb + 453.592 g in pounds: " +
-                demonstrateWeightAddition(new Weight(1.0, WeightUnit.POUND),
-                        new Weight(453.592, WeightUnit.GRAM), WeightUnit.POUND));
-        Quantity<LengthUnit> feet = new Quantity<>(1.0, LengthUnit.FEET);
-        Quantity<LengthUnit> inches = new Quantity<>(12.0, LengthUnit.INCHES);
-        Quantity<WeightUnit> kilos = new Quantity<>(1.0, WeightUnit.KILOGRAM);
-        Quantity<WeightUnit> grams = new Quantity<>(1000.0, WeightUnit.GRAM);
-        System.out.println("Generic length equality: " + demonstrateEquality(feet, inches));
-        System.out.println("Generic weight equality: " + demonstrateEquality(kilos, grams));
-        System.out.println("Generic length conversion: " + demonstrateConversion(feet, LengthUnit.INCHES));
-        System.out.println("Generic weight addition: " + demonstrateAddition(kilos, grams));
-        System.out.println("10 feet - 6 inches: " + demonstrateSubtraction(
-                new Quantity<>(10, LengthUnit.FEET), new Quantity<>(6, LengthUnit.INCHES)));
-        System.out.println("10 feet - 6 inches (inches): " + demonstrateSubtraction(
-                new Quantity<>(10, LengthUnit.FEET), new Quantity<>(6, LengthUnit.INCHES),
-                LengthUnit.INCHES));
-        System.out.println("10 kg / 5 kg: " + demonstrateDivision(
-                new Quantity<>(10, WeightUnit.KILOGRAM), new Quantity<>(5, WeightUnit.KILOGRAM)));
-        System.out.println("5 litres - 500 millilitres: " + demonstrateSubtraction(
-                new Quantity<>(5, VolumeUnit.LITRE), new Quantity<>(500, VolumeUnit.MILLILITRE)));
-        Quantity<TemperatureUnit> zeroC = new Quantity<>(0.0, TemperatureUnit.CELSIUS);
-        Quantity<TemperatureUnit> freezingF = new Quantity<>(32.0, TemperatureUnit.FAHRENHEIT);
-        System.out.println("0 Celsius equals 32 Fahrenheit: " +
-                demonstrateEquality(zeroC, freezingF));
-        System.out.println("100 Celsius to Fahrenheit: " +
-                demonstrateConversion(new Quantity<>(100.0, TemperatureUnit.CELSIUS),
-                        TemperatureUnit.FAHRENHEIT));
-        System.out.println("0 Celsius to Kelvin: " +
-                demonstrateConversion(zeroC, TemperatureUnit.KELVIN));
-        try {
-            demonstrateAddition(zeroC, new Quantity<>(50.0, TemperatureUnit.CELSIUS));
-        } catch (UnsupportedOperationException ex) {
-            System.out.println("Temperature addition rejected: " + ex.getMessage());
-        }
+        com.apps.quantitymeasurement.model.QuantityDTO celsius =
+                new com.apps.quantitymeasurement.model.QuantityDTO(100, "CELSIUS", "TEMPERATURE");
+        com.apps.quantitymeasurement.model.QuantityDTO fahrenheit =
+                new com.apps.quantitymeasurement.model.QuantityDTO(50, "FAHRENHEIT", "TEMPERATURE");
+        System.out.println(controller.performConversion(celsius, "FAHRENHEIT"));
+        System.out.println(controller.performAddition(celsius, fahrenheit));
+        System.out.println("Recorded operations: " + repository.getAllMeasurements().size());
     }
 }
