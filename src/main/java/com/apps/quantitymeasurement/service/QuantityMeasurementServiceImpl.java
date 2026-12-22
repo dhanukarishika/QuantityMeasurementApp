@@ -4,6 +4,7 @@ import com.apps.quantitymeasurement.*;
 import com.apps.quantitymeasurement.exceptions.QuantityMeasurementException;
 import com.apps.quantitymeasurement.model.*;
 import com.apps.quantitymeasurement.repository.IQuantityMeasurementRepository;
+import org.springframework.stereotype.Service;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -12,6 +13,7 @@ import java.util.function.Supplier;
  * Service orchestrates conversion, arithmetic and audit logging.
  * Quantity<U> retains the existing tested mathematical behavior for UC1-UC14.
  */
+@Service
 public final class QuantityMeasurementServiceImpl implements IQuantityMeasurementService {
     private final IQuantityMeasurementRepository repository;
 
