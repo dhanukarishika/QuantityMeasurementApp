@@ -19,11 +19,17 @@ class QuantityWebUiTest {
     MockMvc mvc;
 
     @Test void homepageServesWebUi() throws Exception {
-        mvc.perform(get("/"))
+        mvc.perform(get("/index.html"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("text/html"))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Measurement calculator")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Recent calculations")));
+    }
+
+    @Test void homepageRootForwardsToIndex() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("index.html"));
     }
 
     @Test void stylesheetIsServed() throws Exception {
@@ -41,7 +47,7 @@ class QuantityWebUiTest {
     }
 
     @Test void homepageHasAccessibilityLandmarks() throws Exception {
-        mvc.perform(get("/"))
+        mvc.perform(get("/index.html"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("aria-live=\"polite\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("<main>")))
@@ -49,7 +55,7 @@ class QuantityWebUiTest {
     }
 
     @Test void homepageHasNoThirdPartyFrontendDependency() throws Exception {
-        mvc.perform(get("/"))
+        mvc.perform(get("/index.html"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("cdn.jsdelivr.net"))))
