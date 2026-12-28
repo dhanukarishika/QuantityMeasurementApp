@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d35">
+  <meta name="description" content="Compare, convert, and calculate measurements with the Quantity Lab web interface.">
+  <title>Quantity Lab | Measurement Workspace</title>
+  <link rel="stylesheet" href="/css/quantity-lab.css">
+  <script defer src="/js/quantity-lab.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Site navigation">
+      <a class="brand" href="/" aria-label="Quantity Lab home">
+        <span class="brand-mark" aria-hidden="true">Q<span>·</span></span>
+        <span><strong>Quantity Lab</strong><small>MEASUREMENT WORKSPACE</small></span>
+      </a>
+      <p class="nav-caption">WORKSPACE</p>
+      <nav class="side-nav" aria-label="Workspace">
+        <a class="side-link active" href="#calculator" id="nav-calculate"><span aria-hidden="true">▦</span> Calculator</a>
+        <a class="side-link" href="#history" id="nav-history"><span aria-hidden="true">◷</span> History</a>
+        <a class="side-link" href="/swagger-ui.html" target="_blank" rel="noopener"><span aria-hidden="true">⌘</span> API Explorer <span class="external">↗</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="info-note"><span class="info-icon" aria-hidden="true">✳</span><span>Built with Spring Boot<br><strong>UC18 · Web Interface</strong></span></div>
+        <p>Support for four measurement categories, connected to your REST API.</p>
+      </div>
+    </aside>
+    <div class="main-area">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Workspace</span><span class="slash">/</span><strong>Calculator</strong></div>
+        <div class="server-status" id="server-status" aria-live="polite"><span class="status-dot"></span><span id="server-label">Connecting to API</span></div>
+      </header>
+      <main>
+        <section class="hero" aria-labelledby="hero-title">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR MEASUREMENT STUDIO</div>
+            <h1 id="hero-title">Every unit.<br><em>One workspace.</em></h1>
+            <p>Compare, convert and calculate across measurements. Accurate results, without the complexity.</p>
+            <a class="hero-link" href="#calculator">Start calculating <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+            <div class="hero-symbol">12<span>⇄</span><small>IN</small></div>
+            <div class="floating-badge badge-left">1 ft</div>
+            <div class="floating-badge badge-right">12 in</div>
+            <span class="hero-star">✦</span>
+          </div>
+        </section>
+        <section class="workspace-grid" id="calculator" aria-labelledby="calculator-heading">
+          <div class="panel calculator-panel">
+            <div class="section-heading">
+              <div><p class="eyebrow eyebrow-dark">01 / CALCULATOR</p><h2 id="calculator-heading">Measurement calculator</h2><p>Choose a category and operation to begin.</p></div>
+              <span class="section-icon" aria-hidden="true">⌁</span>
+            </div>
+            <div class="field">
+              <label for="category">Measurement category</label>
+              <div class="select-wrap"><select id="category" name="category">
+                <option value="LENGTH">Length</option><option value="WEIGHT">Weight</option>
+                <option value="VOLUME">Volume</option><option value="TEMPERATURE">Temperature</option>
+              </select></div>
+            </div>
+            <fieldset class="operation-set">
+              <legend>What would you like to do?</legend>
+              <div class="operation-tabs" id="operation-tabs" role="group" aria-label="Measurement operation">
+                <button type="button" class="operation-button active" data-operation="compare" aria-pressed="true">Compare</button>
+                <button type="button" class="operation-button" data-operation="convert" aria-pressed="false">Convert</button>
+                <button type="button" class="operation-button" data-operation="add" aria-pressed="false">Add</button>
+                <button type="button" class="operation-button" data-operation="subtract" aria-pressed="false">Subtract</button>
+                <button type="button" class="operation-button" data-operation="divide" aria-pressed="false">Divide</button>
+              </div>
+            </fieldset>
+            <form id="measurement-form" novalidate>
+              <div class="field-group" id="first-operand">
+                <div class="input-heading"><span class="input-count">A</span><label for="first-value">First measurement</label></div>
+                <div class="measure-fields">
+                  <input type="number" step="any" id="first-value" name="first-value" value="1" required aria-describedby="form-error">
+                  <div class="select-wrap"><select id="first-unit" name="first-unit" aria-label="First measurement unit"></select></div>
+                </div>
+              </div>
+              <div class="operand-separator" id="operand-separator"><span id="operation-symbol">=</span></div>
+              <div class="field-group" id="second-operand">
+                <div class="input-heading"><span class="input-count">B</span><label for="second-value">Second measurement</label></div>
+                <div class="measure-fields">
+                  <input type="number" step="any" id="second-value" name="second-value" value="12" required aria-describedby="form-error">
+                  <div class="select-wrap"><select id="second-unit" name="second-unit" aria-label="Second measurement unit"></select></div>
+                </div>
+              </div>
+              <div class="field" id="target-section" hidden>
+                <label for="target-unit">Result unit</label>
+                <div class="select-wrap"><select id="target-unit" name="target-unit"></select></div>
+              </div>
+              <p class="form-help" id="category-note">A foot equals twelve inches. Try comparing them.</p>
+              <p class="form-error" id="form-error" role="alert" hidden></p>
+              <button class="calculate-button" id="calculate-button" type="submit"><span id="calculate-label">Compare quantities</span><span aria-hidden="true">↗</span></button>
+            </form>
+          </div>
+          <div class="right-column">
+            <section class="result-panel" aria-labelledby="result-heading">
+              <div class="result-header"><p class="eyebrow">02 / RESULT</p><span class="result-status" id="result-status">Ready</span></div>
+              <h2 id="result-heading">Your result</h2>
+              <div class="result-body" id="result-body" aria-live="polite" aria-atomic="true">
+                <div class="result-placeholder"><span class="placeholder-mark" aria-hidden="true">≈</span><strong>Ready when you are.</strong><p>Enter measurements and press calculate to see the result here.</p></div>
+              </div>
+            </section>
+            <section class="guide-panel" aria-labelledby="guide-heading">
+              <div class="guide-head"><span class="guide-star" aria-hidden="true">✦</span><h2 id="guide-heading">A little unit wisdom</h2></div>
+              <p id="guide-tip">One foot contains 12 inches, and one yard contains 3 feet. Use our converter for the rest.</p>
+              <span class="guide-decoration" aria-hidden="true">↗</span>
+            </section>
+          </div>
+        </section>
+        <section class="history-section" id="history" aria-labelledby="history-heading">
+          <div class="history-head"><div><p class="eyebrow eyebrow-dark">03 / ACTIVITY</p><h2 id="history-heading">Recent calculations</h2><p>Your latest operations saved by the API.</p></div><button type="button" class="refresh-button" id="refresh-history"><span aria-hidden="true">↻</span> Refresh history</button></div>
+          <div class="history-card">
+            <div class="history-table-wrap">
+              <table class="history-table"><thead><tr><th scope="col">Operation</th><th scope="col">Measurements</th><th scope="col">Result</th><th scope="col">Time</th></tr></thead><tbody id="history-rows"><tr><td colspan="4" class="table-empty">Loading recent calculations…</td></tr></tbody></table>
+            </div>
+            <div class="history-foot"><p id="history-summary" aria-live="polite">Checking history</p><span>Latest 8 operations</span></div>
+          </div>
+        </section>
+      </main>
+      <footer class="footer"><span>© Quantity Lab · UC18 Web Interface</span><span>Powered by Java 17 · Spring Boot · JPA</span></footer>
+    </div>
+  </div>
+</body>
+</html>
