@@ -1,0 +1,23 @@
+name: UC18 Web UI verification
+on:
+  push:
+    branches: [feature/UC18-WebUI, develop]
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Verify entire Maven suite
+        run: mvn -B --no-transfer-progress clean verify
+      - name: Confirm static frontend packaging
+        run: |
+          jar tf target/quantity-measurement-app-1.0-SNAPSHOT.jar | grep 'BOOT-INF/classes/static/index.html'
+          jar tf target/quantity-measurement-app-1.0-SNAPSHOT.jar | grep 'BOOT-INF/classes/static/js/quantity-lab.js'
+          jar tf target/quantity-measurement-app-1.0-SNAPSHOT.jar | grep 'BOOT-INF/classes/static/css/quantity-lab.css'
