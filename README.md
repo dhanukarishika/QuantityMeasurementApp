@@ -1,18 +1,18 @@
 # Quantity Measurement App
 
-A Java 17 project developed through **17 incremental use cases**, from basic equality checks to a **Spring Boot REST API backed by Spring Data JPA**.
+A Java 17 project developed through **18 incremental use cases**, from basic equality checks to a **Spring Boot REST API backed by Spring Data JPA**.
 
-The project demonstrates object-oriented design, TDD, unit conversion, generic programming, SOLID principles, layered architecture, JDBC, Spring Boot, REST APIs, and database persistence.
+The project demonstrates object-oriented design, TDD, unit conversion, generic programming, SOLID principles, layered architecture, JDBC, Spring Boot, REST APIs, database persistence, and web user-interface development.
 
 ## Repository structure and Git workflow
 
 - **`main`** — project documentation only (this README).
-- **`develop`** — integrated Java project with all 17 use cases.
-- **`feature/UC1-...` through `feature/UC17-...`** — individual use-case checkpoints.
+- **`develop`** — integrated Java project with all 18 use cases.
+- **`feature/UC1-...` through `feature/UC18-...`** — individual use-case checkpoints.
 
-**Important:** Source code is intentionally located on `develop`, not on `main`. Clone and switch to `develop` to run the application. The legacy `dev` ref may still be visible during branch-name cleanup.
+**Important:** Source code is intentionally located on `develop`, not on `main`. Clone and switch to `develop` to run the application. The old `dev` branch has been replaced by `develop`.
 
-## All 17 use cases (in required order)
+## All 18 use cases (in required order)
 
 | Use case | Scope | GitHub link |
 |---|---|---|
@@ -33,8 +33,9 @@ The project demonstrates object-oriented design, TDD, unit conversion, generic p
 | UC15 | N-tier architecture | [View feature branch](https://github.com/dhanukarishika/QuantityMeasurementApp/tree/feature/UC15-NTierArchitecture) |
 | UC16 | JDBC persistence | [View feature branch](https://github.com/dhanukarishika/QuantityMeasurementApp/tree/feature/UC16-JDBCPersistence) |
 | UC17 | Spring Boot REST API and JPA | [View feature branch](https://github.com/dhanukarishika/QuantityMeasurementApp/tree/feature/UC17-SpringBootREST-JPA) |
+| UC18 | Responsive Web UI for calculations and history | [View feature branch](https://github.com/dhanukarishika/QuantityMeasurementApp/tree/feature/UC18-WebUI) |
 
-GitHub's branch selector can sort alphabetically or by recently updated branches, so UC17 may appear above UC1. The **table above is the correct use-case sequence**; do not use the branch dropdown as a syllabus index.
+GitHub's branch selector can sort alphabetically or by recently updated branches, so UC18 may appear above UC1. The **table above is the correct use-case sequence**; do not use the branch dropdown as a syllabus index.
 
 ## Technology stack
 
@@ -45,6 +46,7 @@ GitHub's branch selector can sort alphabetically or by recently updated branches
 - H2 development database; JDBC + HikariCP in the UC16 implementation
 - Bean Validation and REST exception handling
 - Swagger/OpenAPI and Spring Boot Actuator
+- Responsive HTML/CSS/JavaScript Web UI, served by Spring Boot
 
 ## Run the project
 
@@ -62,6 +64,8 @@ Run commands from the project root, which contains `pom.xml`. By default the Spr
 
 Check the application:
 
+- **Web UI: http://localhost:8080/** — UC18 calculator and recent activity history
+
 - Swagger UI: http://localhost:8080/swagger-ui.html
 - OpenAPI specification: http://localhost:8080/v3/api-docs
 - Actuator health: http://localhost:8080/actuator/health
@@ -71,6 +75,20 @@ Check the application:
   - Password: blank
 
 Development history uses an **in-memory** H2 database; records do not persist across application restarts. Earlier UC16 code provides an alternative file-backed JDBC repository.
+
+## UC18 — Interactive Web Interface
+
+After starting Spring Boot, open **http://localhost:8080/** to use the web interface. It offers:
+
+- Length, weight, volume and temperature categories.
+- Equality comparison, unit conversion, addition, subtraction and division (where supported by the backend).
+- Result explanations, category-specific unit selectors and client-side numeric validation.
+- Operation history from the existing JPA-backed REST API, plus connection status.
+- Responsive layouts for desktop and mobile, with accessible form controls.
+
+The frontend uses plain HTML, CSS and JavaScript and is served from `src/main/resources/static/`. No separate frontend server or npm installation is required. Temperature supports comparison/conversion, not arithmetic on absolute temperatures.
+
+See [UC18 Web UI guide](https://github.com/dhanukarishika/QuantityMeasurementApp/blob/feature/UC18-WebUI/docs/UC18-WebUI.md) for testing steps. The dedicated GitHub Actions workflow and Spring MockMvc tests verify resource delivery; manually verify browser interactions on your Mac.
 
 ## REST API
 
@@ -131,6 +149,8 @@ The repository includes a GitHub Actions Maven workflow for UC17. See [the UC17 
 ## Project design
 
 ```text
+Browser Web UI (UC18)
+       |
 Spring Boot Application
        |
 REST Controller (JSON / XML + validation)
